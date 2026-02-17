@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<!--
+=============================================================
+  GOOGLE APPS SCRIPT - SCROLL NOTIFICATION BANNER
+  
+  HOW TO DEPLOY:
+  1. Go to script.google.com
+  2. Create a new project
+  3. Delete the default Code.gs content
+  4. Paste the CODE.GS content below into Code.gs
+  5. Create a new HTML file: File > New > HTML file > name it "index"
+  6. Paste the INDEX.HTML content into index.html
+  7. Click Deploy > New Deployment
+  8. Select type: Web App
+  9. Execute as: Me | Who has access: Anyone
+  10. Click Deploy & copy the web app URL
+=============================================================
+-->
+
+<!-- 
+==========================
+  FILE 1: Code.gs
+==========================
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('index')
+    .setTitle('Scroll Notification')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+==========================
+  FILE 2: index.html  (paste everything below this line)
+==========================
+-->
+
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Scroll Notification Banner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0e1a;
+      --banner-h: 52px;
+      --gold: #f5c518;
+      --gold-light: #ffe066;
+      --accent: #ff6b35;
+      --track: #111827;
+      --border: rgba(245,197,24,0.35);
+      --text: #ffffff;
+      --duration: 95s;  /* scroll speed — lower = faster */
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Baloo 2', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Page label (optional header) ───────────────── */
+    .page-label {
+      color: rgba(255,255,255,0.18);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    /* ── Outer wrapper ───────────────────────────────── */
+    .ticker-wrap {
+      width: 100%;
+      max-width: 100vw;
+      background: var(--track);
+      border-top: 2px solid var(--border);
+      border-bottom: 2px solid var(--border);
+      height: var(--banner-h);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 40px rgba(245,197,24,0.08);
+    }
+
+    /* Left badge */
+    .ticker-badge {
+      flex-shrink: 0;
+      height: 100%;
+      min-width: 110px;
+      background: linear-gradient(135deg, #f5c518 0%, #ff6b35 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 18px;
+      z-index: 10;
+      position: relative;
+    }
+    .ticker-badge::after {
+      content: '';
+      position: absolute;
+      right: -14px;
+      top: 0;
+      width: 14px;
+      height: 100%;
+      background: linear-gradient(135deg, #ff6b35 0%, transparent 100%);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+    .badge-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: #fff;
+      animation: pulse 1.4s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.7); }
+    }
+    .badge-text {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0a0e1a;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Fade edges */
+    .ticker-wrap::before,
+    .ticker-wrap::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 60px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .ticker-wrap::before { left: 110px;  background: linear-gradient(to right,  var(--track), transparent); }
+    .ticker-wrap::after  { right: 0;     background: linear-gradient(to left,   var(--track), transparent); }
+
+    /* ── Scrolling track ─────────────────────────────── */
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      animation: ticker-scroll var(--duration) linear infinite;
+      padding-left: 24px;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+
+    @keyframes ticker-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ── Individual items ────────────────────────────── */
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: 0;
+    }
+    .ticker-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: 0.01em;
+      line-height: 1;
+    }
+    .ticker-text.tamil {
+      font-family: 'Noto Sans Tamil', 'Baloo 2', sans-serif;
+      font-size: 14px;
+    }
+    .ticker-text .highlight {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* Separator ❯ */
+    .sep {
+      display: inline-flex;
+      align-items: center;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 14px;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    /* ── Demo page shell ─────────────────────────────── */
+    .demo-page {
+      width: 100%;
+      max-width: 860px;
+      padding: 48px 32px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .demo-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+    .demo-sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .hint {
+      margin-top: 22px;
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.22);
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-page">
+    <div class="demo-title">📢 Live Announcement Banner</div>
+    <div class="demo-sub">Hover over the ticker to pause · Auto-scrolls at a comfortable reading pace</div>
+  </div>
+
+  <!-- ══════════════════ TICKER BANNER ══════════════════ -->
+  <div class="ticker-wrap">
+
+    <div class="ticker-badge">
+      <span class="badge-dot"></span>
+      <span class="badge-text">New</span>
+    </div>
+
+    <!-- The track is duplicated so the loop is seamless -->
+    <div class="ticker-track" id="tickerTrack">
+      <!-- Content injected by JS below -->
+    </div>
+  </div>
+
+  <div class="demo-page">
+    <div class="hint">▲ Full-width ticker — embeds cleanly as an iframe in any webpage</div>
+  </div>
+
+  <script>
+    // ─── Announcement segments ─────────────────────────────────────────────
+    const segments = [
+      { text: '<span class="highlight">10K+</span> Videos', tamil: false },
+      { text: '<span class="highlight">2 Lakh+</span> Questions with Solutions', tamil: false },
+      { text: '<span class="highlight">1,000+</span> Study Materials &amp; Worksheets', tamil: false },
+      { text: 'New Courses for <span class="highlight">JEE, NEET, NMMS</span> &amp; TN CM Talent Search Exams', tamil: false },
+      { text: 'New <span class="highlight">Comics</span>', tamil: false },
+      { text: 'New Video Series: <span class="highlight">Applications of Mathematics, Physics all around us, Biomolecules, Evolution of Life, Applications of Chemistry &amp; Modern Periodic Law</span>', tamil: false },
+      // Tamil
+      { text: '<span class="highlight">10K+</span> வீடியோக்கள்', tamil: true },
+      { text: '<span class="highlight">2 லட்சத்திற்கும்</span> அதிகமான வினா-விடைகள்', tamil: true },
+      { text: '<span class="highlight">1,000+</span> பாடக்குறிப்புகள் மற்றும் பயிற்சித்தாள்கள்', tamil: true },
+      { text: '<span class="highlight">JEE, NEET, NMMS</span> &amp; TN CM திறனாய்வுத் தேர்வுகளுக்கான புதிய பாடப்பிரிவுகள்', tamil: true },
+      { text: 'புதிய <span class="highlight">காமிக்ஸ்</span>', tamil: true },
+      { text: 'புதிய வீடியோ தொடர்கள்: <span class="highlight">கணிதத்தின் பயன்பாடுகள், எங்கும் எதிலும் இயற்பியல், உயிரிமூலக்கூறுகள், வாழ்க்கையின் பரிணாமம், வேதியியலின் பயன்பாடுகள் மற்றும் நவீன ஆவர்த்தன விதி</span>', tamil: true },
+    ];
+
+    // Build HTML for one pass of all segments
+    function buildItems() {
+      return segments.map(s =>
+        `<span class="ticker-item">` +
+          `<span class="ticker-text${s.tamil ? ' tamil' : ''}">${s.text}</span>` +
+          `<span class="sep">❯</span>` +
+        `</span>`
+      ).join('');
+    }
+
+    // Duplicate content for seamless infinite loop
+    const track = document.getElementById('tickerTrack');
+    const html   = buildItems();
+    track.innerHTML = html + html;   // two identical copies
+
+    // ─── Adjust speed based on total pixel width ──────────────────────────
+    // We measure the first half (one copy) and set --duration so the speed
+    // stays comfortable (~120 px/s) regardless of total text length.
+    window.addEventListener('load', () => {
+      const fullWidth  = track.scrollWidth / 2;   // width of one copy
+      const pxPerSec   = 110;                      // comfortable reading speed
+      const seconds    = Math.round(fullWidth / pxPerSec);
+      document.documentElement.style.setProperty('--duration', seconds + 's');
+    });
+  </script>
+
+</body>
+</html>
